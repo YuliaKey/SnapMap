@@ -1,0 +1,21 @@
+#map {
+  height: 100%;
+  width: 100%;
+}
+
+.loading-ctn {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1;
+}
+
+.map-ctn {
+  transform: scale(1);
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+}
