@@ -14,3 +14,55 @@
     <div id="map"></div>
   </div>
 </ion-content>
+
+<!-- Photo detail modal -->
+<ion-modal [isOpen]="showPhotoModal" (didDismiss)="showPhotoModal = false">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Photo</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="showPhotoModal = false">Fermer</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content>
+      @if (selectedPhoto) {
+        <div class="photo-detail">
+          <img [src]="selectedPhoto.webviewPath" class="detail-img" />
+          <div class="photo-info">
+            <p class="date">{{ formatDate(selectedPhoto.capturedAt) }}</p>
+            <p class="coords">{{ formatCoords(selectedPhoto.latitude, selectedPhoto.longitude) }}</p>
+          </div>
+        </div>
+      }
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<!-- Cluster list modal -->
+<ion-modal [isOpen]="showClusterModal" (didDismiss)="showClusterModal = false">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>{{ clusterPhotos.length }} photos ici</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="showClusterModal = false">Fermer</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content>
+      <ion-grid>
+        <ion-row>
+          @for (photo of clusterPhotos; track photo.filepath) {
+            <ion-col size="4">
+              <div class="cluster-thumb" (click)="openFromCluster(photo)">
+                <img [src]="photo.webviewPath" />
+              </div>
+            </ion-col>
+          }
+        </ion-row>
+      </ion-grid>
+    </ion-content>
+  </ng-template>
+</ion-modal>

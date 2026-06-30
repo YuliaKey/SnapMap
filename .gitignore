@@ -11,6 +11,8 @@ ios/
 
 # Environment (tokens secrets)
 src/environments/environment.prod.ts
+stripe-backend/.env
+.env
 
 # Angular cache
 .angular/
