@@ -1,0 +1,33 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Galerie</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-grid>
+    <ion-row>
+      @for (photo of photoService.photos; track photo.filepath) {
+        <ion-col size="6">
+          <div class="photo-card">
+            <ion-img [src]="photo.webviewPath"></ion-img>
+            <div class="photo-actions">
+              <ion-icon
+                [name]="photo.liked ? 'heart' : 'heart-outline'"
+                [class.liked]="photo.liked"
+                (click)="toggleLike(photo)">
+              </ion-icon>
+              <ion-icon name="trash" (click)="confirmDelete(photo)"></ion-icon>
+            </div>
+          </div>
+        </ion-col>
+      }
+    </ion-row>
+  </ion-grid>
+
+  <ion-fab vertical="bottom" horizontal="center" slot="fixed">
+    <ion-fab-button (click)="takePhoto()">
+      <ion-icon name="camera"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>
