@@ -10,6 +10,7 @@ android/
 ios/
 
 # Environment (tokens secrets)
+src/environments/environment.ts
 src/environments/environment.prod.ts
 stripe-backend/.env
 .env
