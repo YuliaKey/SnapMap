@@ -28,36 +28,47 @@ export class PaymentService {
   }
 
   async buyPhoto(): Promise<boolean> {
-    const { paymentIntent, ephemeralKey, customer } = await firstValueFrom(
-      this.http.post<PaymentSheetResponse>(environment.api + 'payment-sheet', {})
-    );
-    await Stripe.createPaymentSheet({
-      paymentIntentClientSecret: paymentIntent,
-      customerId: customer,
-      customerEphemeralKeySecret: ephemeralKey,
-      merchantDisplayName: 'SnapMap Boutique',
-      countryCode: 'FR',
-    });
-    const result = await Stripe.presentPaymentSheet();
-    return result.paymentResult === PaymentSheetEventsEnum.Completed;
+    try {
+      console.log('[Stripe] Appel backend:', environment.api + 'payment-sheet');
+      const { paymentIntent, ephemeralKey, customer } = await firstValueFrom(
+        this.http.post<PaymentSheetResponse>(environment.api + 'payment-sheet', {})
+      );
+      console.log('[Stripe] Réponse backend OK, création PaymentSheet...');
+      await Stripe.createPaymentSheet({
+        paymentIntentClientSecret: paymentIntent,
+        customerId: customer,
+        customerEphemeralKeySecret: ephemeralKey,
+        merchantDisplayName: 'SnapMap Boutique',
+        countryCode: 'FR',
+      });
+      console.log('[Stripe] Présentation PaymentSheet...');
+      const result = await Stripe.presentPaymentSheet();
+      console.log('[Stripe] Résultat:', result.paymentResult);
+      return result.paymentResult === PaymentSheetEventsEnum.Completed;
+    } catch (err) {
+      console.error('[Stripe] Erreur buyPhoto:', err);
+      return false;
+    }
   }
 
   async buyPhotoWithGooglePay(): Promise<boolean> {
-    const { paymentIntent } = await firstValueFrom(
-      this.http.post<PaymentSheetResponse>(environment.api + 'payment-sheet', {})
-    );
     try {
+      console.log('[Stripe] GooglePay - Appel backend...');
+      const { paymentIntent } = await firstValueFrom(
+        this.http.post<PaymentSheetResponse>(environment.api + 'payment-sheet', {})
+      );
       await Stripe.createGooglePay({
         paymentIntentClientSecret: paymentIntent,
         paymentSummaryItems: [{ label: 'Photo', amount: 5.0 }],
         countryCode: 'FR',
         currency: 'EUR',
       });
+      const result = await Stripe.presentGooglePay();
+      console.log('[Stripe] GooglePay résultat:', result.paymentResult);
+      return result.paymentResult === GooglePayEventsEnum.Completed;
     } catch (err) {
-      console.error('createGooglePay failed:', err);
+      console.error('[Stripe] Erreur GooglePay:', err);
       return false;
     }
-    const result = await Stripe.presentGooglePay();
-    return result.paymentResult === GooglePayEventsEnum.Completed;
   }
 }
