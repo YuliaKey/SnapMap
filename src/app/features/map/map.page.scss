@@ -19,3 +19,47 @@
   height: 100%;
   width: 100%;
 }
+
+.photo-detail {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  .detail-img {
+    width: 100%;
+    flex: 1;
+    object-fit: contain;
+    background: black;
+  }
+
+  .photo-info {
+    padding: 16px;
+
+    p {
+      margin: 4px 0;
+      font-size: 14px;
+    }
+
+    .date {
+      font-weight: 600;
+    }
+
+    .coords {
+      color: var(--ion-color-medium);
+      font-size: 12px;
+    }
+  }
+}
+
+.cluster-thumb {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 6px;
+  cursor: pointer;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}

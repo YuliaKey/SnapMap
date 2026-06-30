@@ -8,6 +8,7 @@ import {
 import { addIcons } from 'ionicons';
 import { camera, heart, heartOutline, trash } from 'ionicons/icons';
 import { PhotoService } from '../../core/services/photo.service';
+import { GeolocationService } from '../../core/services/geolocation.service';
 import { UserPhoto } from '../../core/models/user-photo.model';
 
 @Component({
@@ -22,6 +23,7 @@ import { UserPhoto } from '../../core/models/user-photo.model';
 })
 export class CameraPage implements OnInit {
   photoService = inject(PhotoService);
+  private geolocationService = inject(GeolocationService);
   private alertCtrl = inject(AlertController);
 
   constructor() {
@@ -33,7 +35,8 @@ export class CameraPage implements OnInit {
   }
 
   async takePhoto() {
-    await this.photoService.takePhoto();
+    const position = await this.geolocationService.getCurrentPosition();
+    await this.photoService.takePhoto(position ?? undefined);
   }
 
   async toggleLike(photo: UserPhoto) {

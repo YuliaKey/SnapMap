@@ -9,9 +9,9 @@ export class PhotoService {
   public photos: UserPhoto[] = [];
   private readonly PHOTO_STORAGE = 'photos';
 
-  public async takePhoto(): Promise<void> {
+  public async takePhoto(position?: { lat: number; lng: number }): Promise<void> {
     const result = await Camera.takePhoto({ quality: 100 });
-    const savedPhoto = await this.savePhoto(result);
+    const savedPhoto = await this.savePhoto(result, position);
     this.photos.unshift(savedPhoto);
     await this.persist();
   }
@@ -57,7 +57,10 @@ export class PhotoService {
     this.photos = loaded;
   }
 
-  private async savePhoto(cameraPhoto: MediaResult): Promise<UserPhoto> {
+  private async savePhoto(
+    cameraPhoto: MediaResult,
+    position?: { lat: number; lng: number }
+  ): Promise<UserPhoto> {
     const base64Data = await this.readAsBase64(cameraPhoto);
     const fileName = `${new Date().getTime()}.jpeg`;
     await Filesystem.writeFile({ path: fileName, data: base64Data, directory: Directory.Data });
@@ -67,6 +70,8 @@ export class PhotoService {
       purchased: false,
       liked: false,
       capturedAt: new Date().toISOString(),
+      latitude: position?.lat,
+      longitude: position?.lng,
     };
   }
 
