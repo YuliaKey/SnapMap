@@ -7,11 +7,18 @@
 <ion-content [fullscreen]="true">
   <ion-grid>
     <ion-row>
-      @for (photo of photoService.photos; track photo.filepath) {
+      @if (isLoading) {
         <ion-col size="6">
           <div class="photo-card">
+            <ion-skeleton-text animated></ion-skeleton-text>
+          </div>
+        </ion-col>
+      }
+      @for (photo of photoService.photos; track photo.filepath) {
+        <ion-col size="6">
+          <div class="photo-card" (click)="openDetail(photo)">
             <ion-img [src]="photo.webviewPath"></ion-img>
-            <div class="photo-actions">
+            <div class="photo-actions" (click)="$event.stopPropagation()">
               <ion-icon
                 [name]="photo.liked ? 'heart' : 'heart-outline'"
                 [class.liked]="photo.liked"
@@ -31,3 +38,38 @@
     </ion-fab-button>
   </ion-fab>
 </ion-content>
+
+<!-- Modal détail photo -->
+<ion-modal [isOpen]="showDetail" (didDismiss)="showDetail = false">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>{{ detailIndex + 1 }} / {{ photoService.photos.length }}</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="showDetail = false">Fermer</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content>
+      @if (detailPhoto) {
+        <div class="detail-container"
+          (touchstart)="onTouchStart($event)"
+          (touchend)="onTouchEnd($event)">
+          <img [src]="detailPhoto.webviewPath" class="detail-img" />
+          <div class="detail-nav">
+            <ion-button fill="clear" (click)="prevPhoto()" [disabled]="detailIndex === 0">
+              <ion-icon name="chevron-back" slot="icon-only"></ion-icon>
+            </ion-button>
+            <ion-button fill="clear" (click)="nextPhoto()" [disabled]="detailIndex === photoService.photos.length - 1">
+              <ion-icon name="chevron-forward" slot="icon-only"></ion-icon>
+            </ion-button>
+          </div>
+          <div class="detail-info">
+            <p class="detail-date">{{ formatDate(detailPhoto.capturedAt) }}</p>
+            <p class="detail-location">{{ detailLocation || 'Chargement...' }}</p>
+          </div>
+        </div>
+      }
+    </ion-content>
+  </ng-template>
+</ion-modal>

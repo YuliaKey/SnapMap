@@ -11,7 +11,7 @@ export class MapService {
   private spiderMarkers: mapboxgl.Marker[] = [];
 
   initMap(container: string, lat: number, lng: number): Promise<void> {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       this.map = new mapboxgl.Map({
         accessToken: environment.mapBox.accessToken,
         container,
@@ -19,11 +19,11 @@ export class MapService {
         zoom: 13,
         center: [lng, lat],
       });
-      this.map.on('load', () => {
+      this.map.once('load', () => {
         this.addMarker(lng, lat);
         resolve();
       });
-      this.map.on('error', (err) => reject(err));
+      this.map.on('error', (e) => console.warn('[Map] error:', e.error?.message));
     });
   }
 

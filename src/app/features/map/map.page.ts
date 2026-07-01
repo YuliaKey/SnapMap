@@ -4,6 +4,7 @@ import {
   IonModal, IonButtons, IonButton, IonGrid, IonRow, IonCol,
 } from '@ionic/angular/standalone';
 import { GeolocationService } from '../../core/services/geolocation.service';
+import { GeocodingService } from '../../core/services/geocoding.service';
 import { MapService } from '../../core/services/map.service';
 import { PhotoService } from '../../core/services/photo.service';
 import { UserPhoto } from '../../core/models/user-photo.model';
@@ -19,58 +20,80 @@ import { UserPhoto } from '../../core/models/user-photo.model';
 })
 export class MapPage implements AfterViewInit {
   private geolocationService = inject(GeolocationService);
+  private geocodingService = inject(GeocodingService);
   mapService = inject(MapService);
   photoService = inject(PhotoService);
 
   mapLoaded = false;
   selectedPhoto: UserPhoto | null = null;
+  selectedPhotoLocation = '';
   clusterPhotos: UserPhoto[] = [];
   showPhotoModal = false;
   showClusterModal = false;
 
   async ngAfterViewInit() {
-    const position = await this.geolocationService.getCurrentPosition();
-    const pos = position ?? { lat: 48.8566, lng: 2.3522 };
-    await this.mapService.initMap('map', pos.lat, pos.lng);
+    const defaultPos = { lat: 48.8566, lng: 2.3522 };
+    try {
+      await this.mapService.initMap('map', defaultPos.lat, defaultPos.lng);
+    } catch (e) {
+      console.error('[Map] init failed:', e);
+    }
+
+    const positionPromise = this.geolocationService.getCurrentPosition();
+    const timeout = new Promise<null>(resolve => setTimeout(() => resolve(null), 5000));
+    const position = await Promise.race([positionPromise, timeout]);
+
+    if (position) {
+      this.mapService.map?.setCenter([position.lng, position.lat]);
+    } else {
+      positionPromise.then(pos => {
+        if (pos) this.mapService.map?.setCenter([pos.lng, pos.lat]);
+      });
+    }
+
     this.mapLoaded = true;
+    setTimeout(() => this.mapService.map?.resize(), 100);
 
     await this.photoService.loadSaved();
     this.refreshMarkers();
-
     this.mapService.map?.on('click', () => this.mapService.clearSpiderMarkers());
   }
 
   refreshMarkers() {
     this.mapService.displayPhotosOnMap(
       this.photoService.photos,
-      (photo) => { this.selectedPhoto = photo; this.showPhotoModal = true; },
+      (photo) => this.openPhoto(photo),
       (photos, lat, lng) => {
-        this.mapService.showSpider(photos, lat, lng, (photo) => {
-          this.selectedPhoto = photo;
-          this.showPhotoModal = true;
-        });
+        this.mapService.showSpider(photos, lat, lng, (photo) => this.openPhoto(photo));
       },
       (photos) => { this.clusterPhotos = photos; this.showClusterModal = true; }
     );
   }
 
+  openPhoto(photo: UserPhoto) {
+    this.selectedPhoto = photo;
+    this.selectedPhotoLocation = photo.location ?? '';
+    this.showPhotoModal = true;
+    if (!photo.location && photo.latitude != null && photo.longitude != null) {
+      this.selectedPhotoLocation = 'Chargement...';
+      this.geocodingService.reverseGeocode(photo.latitude, photo.longitude).then(loc => {
+        photo.location = loc;
+        this.selectedPhotoLocation = loc;
+      });
+    } else if (!photo.location) {
+      this.selectedPhotoLocation = 'Localisation inconnue';
+    }
+  }
+
   openFromCluster(photo: UserPhoto) {
     this.showClusterModal = false;
-    setTimeout(() => {
-      this.selectedPhoto = photo;
-      this.showPhotoModal = true;
-    }, 300);
+    setTimeout(() => this.openPhoto(photo), 300);
   }
 
   formatDate(iso: string): string {
     return new Date(iso).toLocaleString('fr-FR', {
-      day: '2-digit', month: '2-digit', year: 'numeric',
+      day: '2-digit', month: 'long', year: 'numeric',
       hour: '2-digit', minute: '2-digit',
     });
-  }
-
-  formatCoords(lat?: number, lng?: number): string {
-    if (lat == null || lng == null) return 'Localisation inconnue';
-    return `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
   }
 }

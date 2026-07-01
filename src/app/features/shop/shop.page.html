@@ -14,10 +14,14 @@
             @if (!photo.purchased) {
               <div class="overlay">
                 <ion-icon name="lock-closed"></ion-icon>
-                <ion-button size="small" (click)="buyPhoto(photo.filepath)">Acheter 5 €</ion-button>
-                <ion-button size="small" color="dark" (click)="buyPhotoWithGooglePay(photo.filepath)">
-                  Google Pay
-                </ion-button>
+                @if (isPaying) {
+                  <ion-spinner color="light"></ion-spinner>
+                } @else {
+                  <ion-button size="small" (click)="buyPhoto(photo.filepath)">Acheter 5 €</ion-button>
+                  <ion-button size="small" color="dark" (click)="buyPhotoWithGooglePay(photo.filepath)">
+                    Google Pay
+                  </ion-button>
+                }
               </div>
             } @else {
               <ion-icon name="lock-open" class="unlocked-badge"></ion-icon>

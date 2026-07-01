@@ -4,15 +4,15 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <div class="map-ctn">
-    @if (!mapLoaded) {
-      <div class="loading-ctn">
-        <ion-spinner></ion-spinner>
-      </div>
-    }
+<ion-content [fullscreen]="true" [scrollY]="false" [scrollX]="false">
+  <div class="map-ctn" [class.map-hidden]="!mapLoaded">
     <div id="map"></div>
   </div>
+  @if (!mapLoaded) {
+    <div class="loading-overlay">
+      <ion-spinner></ion-spinner>
+    </div>
+  }
 </ion-content>
 
 <!-- Photo detail modal -->
@@ -32,7 +32,7 @@
           <img [src]="selectedPhoto.webviewPath" class="detail-img" />
           <div class="photo-info">
             <p class="date">{{ formatDate(selectedPhoto.capturedAt) }}</p>
-            <p class="coords">{{ formatCoords(selectedPhoto.latitude, selectedPhoto.longitude) }}</p>
+            <p class="coords">{{ selectedPhotoLocation }}</p>
           </div>
         </div>
       }
